@@ -1,0 +1,217 @@
+{
+  "mode": "STAGE_A_OR_B_INCREMENT_OBJECTIVE_FIRE_SPLIT",
+  "seqs_root": "C:\\Users\\vanes\\Documents\\Dryads\\sequences",
+  "split_dir": "C:\\Users\\vanes\\Documents\\Dryads\\sequences\\splits",
+  "run_dir": "C:\\Users\\vanes\\Documents\\Dryads\\inference\\training_runs\\stage_c_from_stage_b_tfr050_t1focus_20260515_123807",
+  "out_name": "sequences.pt",
+  "exclude_fires": [],
+  "min_growth_per_step": 2,
+  "data": {
+    "C_in": 14,
+    "C_dec_raw": 6,
+    "C_dec_model": 8,
+    "C_enc_infer": 14,
+    "C_dec_infer": 6,
+    "grid_size": 30,
+    "T_out": 2,
+    "encoder_fire_channel_idx": 13,
+    "decoder_fire_slot": 5,
+    "encoder_feature_names": [
+      "lc_2",
+      "lc_4",
+      "lc_5",
+      "lc_6",
+      "lc_7",
+      "lc_8",
+      "lc_10",
+      "elevation_z",
+      "temp_z",
+      "humidity_z",
+      "windspeed_z",
+      "winddir_sin",
+      "winddir_cos",
+      "fire_merged"
+    ],
+    "decoder_feature_names": [
+      "temp_z",
+      "humidity_z",
+      "windspeed_z",
+      "winddir_sin",
+      "winddir_cos",
+      "fire_merged"
+    ],
+    "decoder_zero_channels": [],
+    "use_frontier_channel": true,
+    "frontier_radius": 1,
+    "use_prev_increment_channel": true,
+    "block_fire_on_water": false,
+    "water_channel_idx_arg": null,
+    "water_channel_idx_resolved": null,
+    "water_class_id": 6,
+    "water_mask_threshold": 0.5,
+    "water_fill_logit": -20.0
+  },
+  "train": {
+    "epochs": 170,
+    "batch_size": 16,
+    "lr": 6e-07,
+    "weight_decay": 3e-06,
+    "grad_accum": 1,
+    "patience": 40,
+    "monitor_start_epoch": 85,
+    "amp": true,
+    "stable_sdp": false,
+    "stage_mode": "stage_b",
+    "eval_rollout_mode": "free_run",
+    "train_mask_threshold": 0.4,
+    "eval_mask_threshold": 0.4,
+    "tfr_start": 0.75,
+    "tfr_end": 0.5,
+    "tfr_decay_epochs": 80,
+    "open_loop_prob_start": 0.0,
+    "open_loop_prob_end": 0.0,
+    "open_loop_ramp_epochs": 1,
+    "curriculum_gate_tfr_end": true,
+    "decoder_causal": true,
+    "feedback_detach": false,
+    "resume": "C:\\Users\\vanes\\Documents\\Dryads\\inference\\training_runs\\stage_b_from_stage_a_tfr075_mild_fp_20260515_103127\\best.pt",
+    "strict_resume": true,
+    "initial_checkpoint": "C:\\Users\\vanes\\Documents\\Dryads\\inference\\training_runs\\stage_c_from_stage_b_tfr050_t1focus_20260515_123807\\initial_resumed.pt"
+  },
+  "checkpoint_policy": {
+    "ckpt_metric": "inc_iou",
+    "ckpt_miss_rate_max": 0.95,
+    "ckpt_min_inc_recall": 0.1,
+    "ckpt_ratio_penalty_weight": 0.1,
+    "ckpt_miss_penalty_weight": 0.2
+  },
+  "operational_smoke": {
+    "smoke_csv": "",
+    "smoke_preprocess_spec": "",
+    "smoke_every_epochs": 0,
+    "smoke_start_epoch": 1,
+    "smoke_newprob_min_fail": 0.15,
+    "smoke_count_cap": 120
+  },
+  "loss": {
+    "focal_weight": 0.35,
+    "tversky_weight": 0.65,
+    "focal_gamma": 1.5,
+    "alpha_pos": 0.95,
+    "alpha_neg": 0.05,
+    "exact_bce_weight": 3.0,
+    "exact_bce_pos_weight": 35.0,
+    "tversky_alpha_fp": [
+      0.3,
+      0.3
+    ],
+    "tversky_beta_fn": [
+      0.7,
+      0.7
+    ],
+    "seg_dilate_weight": 0.12,
+    "use_time_weighted_loss": true,
+    "max_time_weight": 1.6,
+    "time_weight_power": 1.0,
+    "mass_loss_weight": 0.0,
+    "mass_tol_under": [
+      0.0,
+      0.0
+    ],
+    "mass_tol_over": [
+      1.5,
+      2.5
+    ],
+    "mass_under_weight": [
+      8.0,
+      12.0
+    ],
+    "mass_over_weight": [
+      0.05,
+      0.03
+    ],
+    "count_soft_mode": "hinge",
+    "count_soft_power": 1.0,
+    "prob_mass_over_weight": 0.005,
+    "prob_mass_over_ratio": 1.25,
+    "prob_mass_over_power": 2.0,
+    "growth_floor_weight": 5.0,
+    "growth_floor_ratio": 0.75,
+    "growth_cap_ratio": 4.0,
+    "threshold_count_tau": 0.12,
+    "presence_loss_weight": 4.0,
+    "presence_min_count": 1.0,
+    "gt_pos_mass_weight": 2.5,
+    "gt_pos_mass_ratio": 0.45,
+    "far_weight_max": [
+      0.0015,
+      0.0012
+    ],
+    "far_ramp_epochs": 1,
+    "far_radius": [
+      2,
+      1
+    ],
+    "far_power": [
+      1.0,
+      1.0
+    ],
+    "inc_dilate_radius": [
+      1,
+      1
+    ],
+    "fp_ramp_ratio_thr": [
+      3.0,
+      3.0
+    ],
+    "fp_ramp_k": [
+      0.65,
+      0.25
+    ],
+    "accum_mode": "max",
+    "out_mask_mode": "prob",
+    "train_mask_threshold": 0.4,
+    "eval_mask_threshold": 0.4,
+    "feedback_temp": 1.0,
+    "feedback_low_cutoff": 0.0,
+    "feedback_power": 1.0
+  },
+  "model": {
+    "spatial": {
+      "embed_dim": 96,
+      "out_grid": [
+        15,
+        15
+      ],
+      "spatial_layers": 2,
+      "local_radius": 2,
+      "dropout": 0.1,
+      "nhead_local": 2,
+      "nhead_pool": 2,
+      "stem_norm": true
+    },
+    "temporal": {
+      "d_out": 128,
+      "nhead": 4,
+      "num_layers": 3,
+      "dim_feedforward": 512,
+      "dropout": 0.1,
+      "time_embed": "mlp",
+      "norm_first": true,
+      "use_spatial_mixer": true,
+      "spatial_nhead": null,
+      "spatial_dim_feedforward": null,
+      "spatial_dropout": null,
+      "spatial_local_radius": 1
+    },
+    "decoder": {
+      "num_layers": 2,
+      "nhead": 2,
+      "dim_feedforward": 1024,
+      "dropout": 0.1,
+      "max_steps": 8,
+      "use_step_pos": true,
+      "use_causal_mask": true
+    }
+  }
+}

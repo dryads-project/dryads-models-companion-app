@@ -1,0 +1,64 @@
+{
+  "landcover_classes": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+  ],
+  "landcover_vocab_source": "all",
+  "continuous_stats": {
+    "Elevation": {
+      "clip_lo": 16.8395,
+      "clip_hi": 1334.2840380000018,
+      "mean": 434.3421976271758,
+      "std": 251.00013323917702
+    },
+    "temp": {
+      "clip_lo": 16.5,
+      "clip_hi": 40.8,
+      "mean": 27.041513531604977,
+      "std": 5.3798114537185695
+    },
+    "humidity": {
+      "clip_lo": 15.16,
+      "clip_hi": 81.91,
+      "mean": 46.562935344992624,
+      "std": 17.798629422973537
+    },
+    "windspeed": {
+      "clip_lo": 0.04265021,
+      "clip_hi": 37.08081,
+      "mean": 9.473128778947515,
+      "std": 7.655612258063804
+    }
+  },
+  "encoder_feature_names": [
+    "lc_2",
+    "lc_4",
+    "lc_5",
+    "lc_6",
+    "lc_7",
+    "lc_8",
+    "lc_10",
+    "elevation_z",
+    "temp_z",
+    "humidity_z",
+    "windspeed_z",
+    "winddir_sin",
+    "winddir_cos",
+    "fire_merged"
+  ],
+  "decoder_feature_names": [
+    "temp_z",
+    "humidity_z",
+    "windspeed_z",
+    "winddir_sin",
+    "winddir_cos",
+    "fire_merged"
+  ],
+  "encoder_fire_channel_idx": 13,
+  "decoder_fire_channel_idx": 5
+}

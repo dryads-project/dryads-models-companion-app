@@ -1,0 +1,115 @@
+name: dryads
+
+# Shared backend environment. Defaults make `docker compose up` work from a
+# clean clone with no .env file; a .env at the repo root overrides them.
+x-backend-env: &backend-env
+  DRYADS_DATABASE_URL: ${DRYADS_DATABASE_URL:-postgresql+asyncpg://dryads:dryads@postgres:5432/dryads}
+  DRYADS_REDIS_URL: ${DRYADS_REDIS_URL:-redis://redis:6379/0}
+  DRYADS_S3_ENDPOINT: ${DRYADS_S3_ENDPOINT:-http://minio:9000}
+  DRYADS_S3_PUBLIC_ENDPOINT: ${DRYADS_S3_PUBLIC_ENDPOINT:-}
+  DRYADS_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-dryads}
+  DRYADS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-dryads-minio}
+  DRYADS_S3_BUCKET: ${DRYADS_S3_BUCKET:-dryads}
+  DRYADS_MODELS_DIR: /models
+  DRYADS_API_TOKEN: ${DRYADS_API_TOKEN:-}
+  DRYADS_BASEMAP_URL: ${DRYADS_BASEMAP_URL:-}
+  DRYADS_LOG_LEVEL: ${DRYADS_LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dryads}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dryads}
+      POSTGRES_DB: ${POSTGRES_DB:-dryads}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dryads} -d ${POSTGRES_DB:-dryads}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-dryads}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-dryads-minio}
+    ports:
+      - "9000:9000"  # S3 API; only needed by browsers if DRYADS_S3_PUBLIC_ENDPOINT is set
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    ports:
+      - "8554:8554"
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - ./models:/models:ro
+      - ./data:/data:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      mediamtx:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  worker-cpu:
+    build: ./backend
+    command: ["dramatiq", "dryads.tasks", "--processes", "1", "--threads", "4"]
+    environment: *backend-env
+    volumes:
+      - ./models:/models:ro
+      - ./data:/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  minio-data:

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Environment
+.env
+
+# Model weights are never committed (mounted volume)
+models/*
+!models/.gitkeep
+
+# Fire evolution deliverable drop (M6 analysis input; weights, never committed)
+fire-evolution-model/
+
+# Local data
+data/*
+!data/demo/
+pgdata/
+minio-data/

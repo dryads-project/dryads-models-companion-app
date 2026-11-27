@@ -1,0 +1,36 @@
+# GPU overlay: docker compose -f compose.yaml -f compose.gpu.yaml up
+# Requires the NVIDIA container toolkit. The image gains GPU runtimes
+# (onnxruntime-gpu, torch CUDA) in M1+; until then this service is identical to
+# worker-cpu except for device access.
+services:
+  worker-gpu:
+    build: ./backend
+    command: ["dramatiq", "dryads.tasks", "--processes", "1", "--threads", "4"]
+    environment:
+      DRYADS_DATABASE_URL: ${DRYADS_DATABASE_URL:-postgresql+asyncpg://dryads:dryads@postgres:5432/dryads}
+      DRYADS_REDIS_URL: ${DRYADS_REDIS_URL:-redis://redis:6379/0}
+      DRYADS_S3_ENDPOINT: ${DRYADS_S3_ENDPOINT:-http://minio:9000}
+      DRYADS_S3_PUBLIC_ENDPOINT: ${DRYADS_S3_PUBLIC_ENDPOINT:-}
+      DRYADS_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-dryads}
+      DRYADS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-dryads-minio}
+      DRYADS_S3_BUCKET: ${DRYADS_S3_BUCKET:-dryads}
+      DRYADS_MODELS_DIR: /models
+      DRYADS_API_TOKEN: ${DRYADS_API_TOKEN:-}
+      DRYADS_LOG_LEVEL: ${DRYADS_LOG_LEVEL:-INFO}
+    volumes:
+      - ./models:/models:ro
+      - ./data:/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
